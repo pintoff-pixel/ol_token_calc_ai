@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Estimator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Use Inter font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for webkit browsers */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #2d3748; /* bg-gray-800 */
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background-color: #4a5568; /* bg-gray-600 */
+            border-radius: 20px;
+            border: 2px solid #2d3748; /* bg-gray-800 */
+        }
+    </style>
+    <!-- Fallback for Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-center text-white mb-6">
+            Token Estimator
+        </h2>
+        
+        <!-- Text input area -->
+        <textarea id="inputText" 
+                  rows="12" 
+                  class="w-full bg-gray-700 text-gray-200 rounded-lg p-4 border border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors duration-200 placeholder-gray-400" 
+                  placeholder="Paste your text here..."></textarea>
+        
+        <!-- Button container -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+            <button onclick="estimateTokens()" 
+                    class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition-all duration-200 transform active:scale-95">
+                Estimate Tokens
+            </button>
+            <button onclick="clearText()" 
+                    class="w-full bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition-all duration-200 transform active:scale-95">
+                Clear Text
+            </button>
+        </div>
+        
+        <!-- Results area -->
+        <div id="result" 
+             class="mt-6 bg-gray-700/50 p-5 rounded-lg min-h-[140px] text-lg space-y-2 transition-all duration-300">
+             <!-- Results will be injected here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        function estimateTokens() {
+            const text = document.getElementById("inputText").value;
+            const resultEl = document.getElementById("result");
+            
+            // Handle empty input
+            if (text.trim() === "") {
+                resultEl.innerHTML = `<p class="text-yellow-400">Please paste some text to estimate.</p>`;
+                return;
+            }
+
+            const charCount = text.length;
+            // A common rough estimate is 1 token ~ 4 characters
+            const tokens = Math.ceil(charCount / 4); 
+            // Note: This free limit can vary. Using 3680 as in your example.
+            const freeLimit = 3680; 
+            const remaining = freeLimit - tokens;
+
+            const limitMessage = tokens > freeLimit 
+                ? `<p class="text-red-400 font-semibold pt-2 border-t border-gray-600">⚠️ Exceeds Free-tier limit!</p>`
+                : `<p class="text-green-400 font-semibold pt-2 border-t border-gray-600">✅ Within Free-tier limit</p>`;
+
+            resultEl.innerHTML = `
+                <p><span class="font-medium text-gray-300 w-52 inline-block">Characters:</span> <span class="font-bold text-white">${charCount.toLocaleString()}</span></p>
+                <p><span class="font-medium text-gray-300 w-52 inline-block">Estimated Tokens:</span> <span class="font-bold text-white">${tokens.toLocaleString()}</span></p>
+                <p><span class="font-medium text-gray-300 w-52 inline-block">Free-tier remaining tokens:</span> <span class="font-bold text-white">${remaining > 0 ? remaining.toLocaleString() : 0}</span></p>
+                ${limitMessage}
+            `;
+        }
+
+        function clearText() {
+            document.getElementById("inputText").value = "";
+            document.getElementById("result").innerHTML = "";
+        }
+    </script>
+</body>
+</html>
